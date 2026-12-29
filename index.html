@@ -97,6 +97,25 @@ button{font-family:inherit;cursor:pointer}
 .oppBtn .lvl{margin-left:auto;font-size:11px;font-weight:800;color:#ffd75e;letter-spacing:.08em;white-space:nowrap}
 .oppBtn.sel{border-color:#e63946;background:rgba(230,57,70,.16);box-shadow:inset 0 0 0 1px #e63946}
 .oppBtn.locked{opacity:.45}
+.oppBtn:disabled{opacity:.5;cursor:default}
+.oppBtn .meTag{margin-left:auto;font-size:10px;font-weight:900;color:#0a0e1a;background:#ffd75e;border-radius:999px;padding:4px 8px;letter-spacing:.06em;white-space:nowrap}
+#charHomeBtn{pointer-events:auto;margin-top:8px;background:linear-gradient(180deg,#ffd75e,#d9a514);color:#14100a;border:none;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;min-height:40px}
+#charHomeBtn:active{transform:scale(.97)}
+#charBigName{font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;line-height:1.05;color:#fff}
+#charStyleLine{font-size:12.5px;opacity:.88;margin:3px 0 8px;line-height:1.4}
+#charStyleLine b{color:#ffd75e}
+.charGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.charBtn{display:flex;align-items:center;gap:8px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);color:#fff;padding:8px 9px;border-radius:10px;min-height:62px;width:100%}
+.charBtn .dot{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.6)}
+.charBtn b{font-size:12.5px;display:block;line-height:1.15;text-transform:uppercase}
+.charBtn small{opacity:.78;font-size:10.5px;display:block;line-height:1.25}
+.charBtn .playTag{display:inline-block;margin-top:3px;font-size:9.5px;font-weight:900;letter-spacing:.07em;color:#ffd75e;border:1px solid rgba(255,215,94,.55);border-radius:999px;padding:2px 7px}
+.charBtn.sel{border-color:#ffd75e;background:rgba(255,215,94,.16);box-shadow:inset 0 0 0 1px #ffd75e}
+.charBtn.sel .playTag{background:#ffd75e;color:#14100a}
+.charAttrs{margin:8px 0 2px}
+.charGrpLbl{grid-column:1/-1;font-size:10.5px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#ffd75e;margin-top:6px}
+body.compact .charBtn{min-height:54px;padding:6px 8px}
+body.compact #charBigName{font-size:21px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:8px 13px;font-size:12px;font-weight:700;min-height:38px}
 .chip.sel{border-color:#ffd75e;background:rgba(255,215,94,.18);color:#ffd75e}
@@ -1089,6 +1108,7 @@ body.rot #storeSearch{font-size:16px;padding:6px 9px}
   <div id="menuBrand">
     <div class="logo">Boxing<span>Champions 3D</span></div>
     <div class="champ">Miki The Lion</div>
+    <button id="charHomeBtn" type="button">Schimbă personajul</button>
     <div class="tag2">Noaptea campionilor</div>
     <div id="balanceChips" role="button" aria-label="Deschide magazinul"><span class="balChip"><span class="coinIco"></span><span data-bal="coins">0</span><small>Coins</small></span><span class="balChip"><span class="gemIco"></span><span data-bal="gems">0</span><small>Gems</small></span></div>
     <button id="musicBtn" type="button" aria-label="Pornește sau oprește muzica meniului"><span class="mbBars" aria-hidden="true"><i></i><i></i><i></i></span><span id="musicBtnTxt">MUZICĂ — apasă pentru pornire</span></button>
@@ -1099,6 +1119,13 @@ body.rot #storeSearch{font-size:16px;padding:6px 9px}
     <div id="gameTitle">Boxing<br><span>Champions</span> <em>3D</em></div>
     <div class="tagline">Noaptea campionilor · Ringul te așteaptă</div>
 
+    <div id="grpChar">
+    <div class="secLbl">Personajul tău — alege cu cine joci</div>
+    <div id="charBigName">MIKI THE LION</div>
+    <div id="charStyleLine"></div>
+    <div class="charAttrs" id="charAttrs"></div>
+    <div class="charGrid" id="charGrid"></div>
+    </div>
     <div id="grpMode">
     <div class="secLbl">Mod de joc</div>
     <div class="modeGrid" id="modeGrid"></div>
@@ -1264,6 +1291,26 @@ var OPPONENTS=[
  {name:"RADU „TUNUL” STOICA",short:"Radu Stoica",style:"Puternic",desc:"Un singur pumn poate închide lumina. Atenție!",lvl:5,agg:.62,def:.45,pow:1.35,spd:.68,chin:1.15,counter:.35,skin:0xe0aa7e,hair:0x3a2410,hairStyle:3,beard:2,glove:0x6a1fb0,shorts:0x2a1052,boots:0x111318,height:1.04,build:1.18},
  {name:"ALEX „CAMPIONUL” VASILE",short:"Alex Vasile",style:"Campion",desc:"Deținătorul centurii. Complet, rece, letal.",lvl:6,agg:.72,def:.85,pow:1.15,spd:1.1,chin:1.2,counter:.85,skin:0x6e4530,hair:0x0a0a0a,hairStyle:1,beard:1,glove:0xd9a514,shorts:0x14100a,boots:0xd9a514,height:1.03,build:1.08}
 ];
+/* Boxerii de turneu (numele de pe tablou, cu anunțuri înregistrate
+   ann-opp-b0..b13 / ann-win-b0..b13): în turneu apăreau cu modelele
+   adversarilor după nivel; ca personaje jucabile au configurație fixă,
+   din aceleași modele/palete existente — fără fețe sau anatomie noi. */
+var TOURNEY_FIGHTERS=[
+ {name:"MARIUS „VULPEA” ENACHE",short:"Marius Enache",style:"Tehnic · Turneu",desc:"Șiret, fentează și lovește din unghiuri imposibile.",lvl:3,agg:.5,def:.72,pow:.78,spd:.95,chin:.85,counter:.7,skin:0xe8b48c,hair:0x5c3a1a,hairStyle:0,beard:1,glove:0xff6a00,shorts:0x14100a,boots:0x111318,height:.99,build:.96},
+ {name:"TUDOR „CIOCANUL” BARBU",short:"Tudor Barbu",style:"Puternic · Turneu",desc:"Lovește ca un ciocan de fierărie. Nu sta în fața lui.",lvl:4,agg:.66,def:.42,pow:1.22,spd:.7,chin:1.08,counter:.3,skin:0xd99e72,hair:0x14100c,hairStyle:3,beard:2,glove:0x111318,shorts:0x8c0f22,boots:0x111318,height:1.02,build:1.14},
+ {name:"IGOR „GHEAȚA” SOKOLOV",short:"Igor Sokolov",style:"Defensiv · Turneu",desc:"Rece ca gheața, gardă perfectă, contraatac chirurgical.",lvl:4,agg:.42,def:.88,pow:.85,spd:.86,chin:1.0,counter:.82,skin:0xf2c9a4,hair:0xd9c9a8,hairStyle:1,beard:0,glove:0x2456c8,shorts:0x1d3f8c,boots:0xf2f2f2,height:1.03,build:1.0},
+ {name:"DENIS „RAPIDUL” ILIE",short:"Denis Ilie",style:"Viteză · Turneu",desc:"Cel mai rapid jab din turneu. Îl vezi, nu-l prinzi.",lvl:3,agg:.62,def:.55,pow:.7,spd:1.12,chin:.8,counter:.6,skin:0xe0aa7e,hair:0x2a1c10,hairStyle:2,beard:0,glove:0x0e7a4a,shorts:0x0a4a2e,boots:0xf5f5f5,height:.97,build:.94},
+ {name:"KARIM „PANTERA” HADDAD",short:"Karim Haddad",style:"Agresiv · Turneu",desc:"Sare pe tine ca o panteră, serii lungi, fără milă.",lvl:4,agg:.86,def:.4,pow:.95,spd:1.0,chin:.95,counter:.35,skin:0xb97a4e,hair:0x0d0d0d,hairStyle:1,beard:2,glove:0xc8102e,shorts:0x14100a,boots:0xc8102e,height:1.0,build:1.04},
+ {name:"OLEG „URSUL” KRAVETS",short:"Oleg Kravets",style:"Puternic · Turneu",desc:"Mare, greu, lovește rar și devastator.",lvl:5,agg:.55,def:.5,pow:1.28,spd:.64,chin:1.18,counter:.25,skin:0xe8b48c,hair:0x3a2410,hairStyle:0,beard:2,glove:0x6a1fb0,shorts:0x2a1052,boots:0x111318,height:1.05,build:1.18},
+ {name:"FLORIN „SNIPERUL” DOBRE",short:"Florin Dobre",style:"Tehnic · Turneu",desc:"Precizie de lunetist: fiecare jab își găsește ținta.",lvl:4,agg:.48,def:.7,pow:.82,spd:.94,chin:.88,counter:.75,skin:0xd99e72,hair:0x14100c,hairStyle:0,beard:1,glove:0x2456c8,shorts:0x22262e,boots:0x2456c8,height:1.01,build:.97},
+ {name:"EMRE „FURTUNA” YILMAZ",short:"Emre Yilmaz",style:"Agresiv · Turneu",desc:"Presiune ca o furtună, nu-ți dă o secundă de respiro.",lvl:4,agg:.9,def:.36,pow:.92,spd:.98,chin:.92,counter:.3,skin:0xc98a5e,hair:0x090909,hairStyle:2,beard:1,glove:0xff6a00,shorts:0x8c0f22,boots:0x111318,height:.99,build:1.03},
+ {name:"VLAD „TANCUL” MORARU",short:"Vlad Moraru",style:"Defensiv · Turneu",desc:"Trece prin lovituri ca un tanc și răspunde greu.",lvl:5,agg:.5,def:.8,pow:1.05,spd:.72,chin:1.22,counter:.5,skin:0xe0aa7e,hair:0x2a1c10,hairStyle:3,beard:2,glove:0x111318,shorts:0x0a4a2e,boots:0x111318,height:1.02,build:1.15},
+ {name:"SORIN „DANSATORUL” PETRE",short:"Sorin Petre",style:"Tehnic · Turneu",desc:"Dansează în jurul tău, eschive și unghiuri ciudate.",lvl:3,agg:.45,def:.78,pow:.72,spd:1.05,chin:.82,counter:.68,skin:0xf2c9a4,hair:0x8a6414,hairStyle:0,beard:0,glove:0xf2f2f2,shorts:0xf2f2f2,boots:0xf2f2f2,height:.98,build:.93},
+ {name:"NIKO „PUMNUL” PETROV",short:"Niko Petrov",style:"Puternic · Turneu",desc:"Un pumn, un knockdown. Simplu și brutal.",lvl:4,agg:.6,def:.45,pow:1.18,spd:.78,chin:1.02,counter:.4,skin:0xe8b48c,hair:0x14100c,hairStyle:1,beard:1,glove:0xc8102e,shorts:0x1d3f8c,boots:0xc8102e,height:1.01,build:1.1},
+ {name:"RAREȘ „VITEZA” TOMA",short:"Rareș Toma",style:"Viteză · Turneu",desc:"Combinații fulger, picioare mereu în mișcare.",lvl:3,agg:.68,def:.52,pow:.75,spd:1.1,chin:.84,counter:.58,skin:0xd99e72,hair:0x5c3a1a,hairStyle:2,beard:0,glove:0xd9a514,shorts:0x14100a,boots:0xd9a514,height:.98,build:.95},
+ {name:"BOGDAN „ZIDUL 2” NEAGU",short:"Bogdan Neagu",style:"Defensiv · Turneu",desc:"Al doilea zid al boxului românesc: nu treci de garda lui.",lvl:4,agg:.38,def:.92,pow:.84,spd:.82,chin:1.1,counter:.8,skin:0x8a5a3b,hair:0x0a0a0a,hairStyle:0,beard:2,glove:0x0e7a4a,shorts:0x22262e,boots:0xf5f5f5,height:1.03,build:1.06},
+ {name:"ARTUR „REGELE” KOVAC",short:"Artur Kovac",style:"Campion · Turneu",desc:"Regele turneelor: complet, rece, periculos în orice rundă.",lvl:5,agg:.7,def:.84,pow:1.1,spd:1.02,chin:1.14,counter:.8,skin:0xe0aa7e,hair:0x14100c,hairStyle:1,beard:1,glove:0xd9a514,shorts:0x6a1fb0,boots:0xd9a514,height:1.03,build:1.07}
+];
 var MODES=[
  {id:"quick",name:"Meci rapid",desc:"Alege adversarul, 3 runde"},
  {id:"career",name:"Carieră",desc:"Urcă în clasament, câștigă centura"},
@@ -1281,6 +1328,12 @@ var BOOT_COLS=[0xf2f2f2,0x111318,0xc8102e,0x2456c8,0xd9a514];
 var HAIR_COLS=[0x14100c,0x3a2410,0x6e4a1f,0xb08a4a,0x888888];
 
 var playerCfg={name:"MIKI THE LION",skin:0xe0aa7e,hair:0x14100c,hairStyle:0,beard:1,face:0,glove:0xc8102e,shorts:0xc8102e,boots:0xf2f2f2,height:1.0,build:1.02};
+/* Personaj jucabil: -1 = MIKI THE LION (personalizat), 0..5 = adversarii
+   existenți, 6..19 = cei 14 boxeri de turneu. playerCfg rămâne aspectul
+   efectiv al personajului ales;
+   mikiCfg păstrează personalizarea lui MIKI neatinsă cât joci cu altul. */
+var charSel=-1;
+var mikiCfg=JSON.parse(JSON.stringify(playerCfg));
 var career={rank:0,xp:0,level:1,points:0,wins:0,losses:0,belt:false,tourney:0,
  attrs:{power:62,speed:64,defense:60,stamina:62,chin:62}};
 var ui={mode:"quick",opp:0};
@@ -2348,6 +2401,11 @@ function setupMatch(){
   if(G.mode==="career")oppCfg=OPPONENTS[Math.min(career.rank,5)];
   if(G.mode==="tournament")oppCfg=OPPONENTS[Math.min(2+career.tourney,5)];
  }
+ /* adversarul AI nu e niciodată același personaj cu cel ales de jucător */
+ var oppIdx=OPPONENTS.indexOf(oppCfg),oppSubstituted=false;
+ if(oppIdx>=0&&oppIdx===charSel){
+  oppCfg=OPPONENTS[resolveOppIndex(oppIdx)];oppSubstituted=true;}
+ G.oppSubstituted=oppSubstituted;
  applyCfg(oppBoxer,oppCfg);
  applyCfg(playerBoxer,playerCfg);
  P.cfg=playerCfg;P.name=playerCfg.name;
@@ -2355,6 +2413,9 @@ function setupMatch(){
  var a=career.attrs;
  P.power=.72+a.power/100*.62;P.speed=.74+a.speed/100*.55;
  P.defense=.7+a.defense/100*.6;P.chin=.72+a.chin/100*.6;P.stamMax=70+a.stamina*.45;
+ /* profilul personajului ales: diferențe mici, loviturile rămân aceleași */
+ var cm=charMods(charSel);
+ P.power*=cm.power;P.speed*=cm.speed;P.defense*=cm.defense;P.chin*=cm.chin;
  O.power=oppCfg.pow;O.speed=oppCfg.spd;O.defense=.6+oppCfg.def*.7;
  O.chin=oppCfg.chin;O.stamMax=100;
  if(G.mode==="training"){O.power=.25;O.speed=.5;}
@@ -2371,6 +2432,9 @@ function setupMatch(){
  document.getElementById("hudSubO").textContent=oppCfg.style+" · Nivel "+oppCfg.lvl;
  phase5SetupMatch();
  if(G.mode==="online"&&typeof setupOnlineMatch==="function")setupOnlineMatch();
+ else if(oppSubstituted)showSubtitle("MECI",
+  "Joci cu "+playerCfg.name+", deci adversarul e "+oppCfg.name+
+  " — nimeni nu luptă cu el însuși.","who2",4200);
  updateHUD(true);
 }
 function newTrainCombo(){
@@ -3332,7 +3396,8 @@ missionState=defaultMissions();
 function saveGame(){
  try{
   var data={v:1,coins:coins,gems:gems,owned:owned,equipped:equipped,
-   career:career,playerCfg:playerCfg,ecoStats:ecoStats,achDone:achDone,
+   career:career,playerCfg:playerCfg,charSel:charSel,mikiCfg:mikiCfg,
+   ecoStats:ecoStats,achDone:achDone,
    missions:missionState,phase5:career5};
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
  }catch(e){/* stocare indisponibilă: jocul continuă în sesiune */}
@@ -3359,6 +3424,12 @@ function loadGame(){
      if(typeof d.career.attrs[a]==="number")career.attrs[a]=d.career.attrs[a];}
    if(d.playerCfg)for(var p in playerCfg)
     if(d.playerCfg[p]!==undefined)playerCfg[p]=d.playerCfg[p];
+   if(typeof d.charSel==="number"&&d.charSel>=-1&&d.charSel<OPPONENTS.length+TOURNEY_FIGHTERS.length)
+    charSel=Math.round(d.charSel);
+   if(d.mikiCfg)for(var pm in mikiCfg)
+    if(d.mikiCfg[pm]!==undefined)mikiCfg[pm]=d.mikiCfg[pm];
+   if(charSel===-1)mikiCfg=JSON.parse(JSON.stringify(playerCfg));
+   if(ui.opp===charSel)ui.opp=charSel>=5?4:charSel+1;
    if(d.ecoStats)for(var s in ecoStats)
     if(typeof d.ecoStats[s]==="number")ecoStats[s]=d.ecoStats[s];
    if(d.achDone)achDone=d.achDone;
@@ -3596,6 +3667,7 @@ var career5=defaultCareer5();
 function repTier(){var t=REP_TIERS[0];REP_TIERS.forEach(function(r){if(career5.rep>=r.min)t=r;});return t;}
 function playerDisplayName(){
  var n=(playerCfg.name||"MIKI").trim();
+ if(charSel>=0)return n; /* alt personaj: numele + porecla lui, fără „THE LION” */
  var nick=(career5.nickname||"").trim();
  if(nick&&n.toUpperCase().indexOf(nick.toUpperCase())<0)return n+" „"+nick+"”";
  return n;
@@ -3753,6 +3825,10 @@ function startTournament(catId){
  if(!cat||career5.rep<cat.rep)return false;
  var rng=seedRand(Date.now()%100000+catId.length*7717);
  var names=BRACKET_NAMES.slice();
+ if(charSel>=OPPONENTS.length){
+  var mineName=BRACKET_NAMES[charSel-OPPONENTS.length];
+  names=names.filter(function(n){return n!==mineName;});
+ }
  for(var i=names.length-1;i>0;i--){var j=(rng()*(i+1))|0;var t=names[i];names[i]=names[j];names[j]=t;}
  var parts=[{name:playerDisplayName(),me:true,lvl:clamp(career.rank,0,5)}];
  for(var k=0;k<7;k++){
@@ -4073,7 +4149,33 @@ function oppShortName(){
    return i===0||i===a.length-1;}).join(" ");
  return (O.cfg&&O.cfg.short)||O.name;
 }
+function playerShortName(){
+ if(charSel>=0){
+  var o=charCfg(charSel);
+  return playerCfg.name===o.name?o.short:(playerCfg.name||o.short);
+ }
+ return playerCfg.name||"MIKI THE LION";
+}
+/* linia înregistrată cu vocea aprobată spune MIKI THE LION: o folosim doar
+   pentru MIKI. Pentru alt personaj anunțul e cu vocea telefonului, pe
+   numele personajului — fără să pretindem că e vocea aprobată. */
+function announcePlayer(fileKey,text){
+ if(charSel<0){announce(fileKey,text);return;}
+ /* boxerii de turneu au linie înregistrată de câștigător pe numele lor */
+ if(fileKey==="ann-win-miki"&&charSel>=OPPONENTS.length){
+  announce("ann-win-b"+(charSel-OPPONENTS.length),text);return;
+ }
+ queueSpeech({who:1,name:"PREZENTATORUL",text:text},true);
+}
 function announceOpening(){
+ if(charSel>=0){
+  announce(oppAnnKey("ann-opp"),
+   "IN THE BLUE CORNER... "+oppShortName().toUpperCase()+"!");
+  queueSpeech({who:1,name:"PREZENTATORUL",
+   text:"LADIES AND GENTLEMEN... WELCOME TO BOXING CHAMPIONS 3D! "+
+   "IN THE RED CORNER... "+playerShortName().toUpperCase()+"!"},true);
+  return;
+ }
  if(announcerStyle()==="sample"){
   /* adversarul intra primul: coltul albastru, apoi mostra aprobata
      (bun venit + coltul rosu MIKI THE LION), fara suprapunere */
@@ -4088,6 +4190,12 @@ function announceOpening(){
 }
 function previewAnnouncer(){
  stopSpeech();
+ if(charSel>=0){
+  queueSpeech({who:1,name:"PREZENTATORUL",
+   text:"LADIES AND GENTLEMEN... WELCOME TO BOXING CHAMPIONS 3D! "+
+   "IN THE RED CORNER... "+playerShortName().toUpperCase()+"!"},true);
+  return;
+ }
  if(announcerStyle()==="sample")
   announce("announcer-intro",
    "LADIES AND GENTLEMEN... WELCOME TO BOXING CHAMPIONS 3D! "+
@@ -4493,8 +4601,8 @@ function phase5OnKnockdown(def,att){
  var ds=def.isPlayer?match5.p:match5.o,as=att.isPlayer?match5.p:match5.o;
  ds.kd++;
  match5.highlights.push({t:match5.recT,kind:"kd",who:att.isPlayer?"p":"o"});
- if(def.isPlayer)announce("ann-kd-miki",
-  "HE'S DOWN! "+playerDisplayName().toUpperCase()+" IS ON THE CANVAS!");
+ if(def.isPlayer)announcePlayer("ann-kd-miki",
+  "HE'S DOWN! "+playerShortName().toUpperCase()+" IS ON THE CANVAS!");
  else announce("ann-kd-opp","HE'S DOWN! HE'S DOWN! WHAT A DEVASTATING SHOT!");
 }
 function phase5Record(dt){
@@ -4792,8 +4900,8 @@ function phase5OnMatchEnd(winner,method,detail){
  /* ceremonie: arbitrul ridică mâna, centură, confetti, comentatori */
  p5flow.ceremonyT=winner?3.4:1.2;
  if(winner){
-  if(won)announce("ann-win-miki",
-   "AND THE WINNER IS... "+playerDisplayName().toUpperCase()+"!");
+  if(won)announcePlayer("ann-win-miki",
+   "AND THE WINNER IS... "+playerShortName().toUpperCase()+"!");
   else announce(oppAnnKey("ann-win"),
    "AND THE WINNER IS... "+oppShortName().toUpperCase()+"!");
   spawnConfetti(winner.pos.clone().add(new THREE.Vector3(0,2.6,0)),150);
@@ -7379,6 +7487,12 @@ function initPhase4(){
  if(hr)hr.value=Math.round((playerCfg.height||1)*100);
  var br=document.getElementById("buildRange");
  if(br)br.value=Math.round((playerCfg.build||1)*100);
+ if(Math.abs((playerCfg.build||1)-1.02)>.001){
+  /* personaj salvat cu alt corp: reconstruim modelul lui, cu echipamentul */
+  scene.remove(playerBoxer.root);
+  playerBoxer=buildBoxer(playerCfg);P.boxer=playerBoxer;
+  P.cfg=playerCfg;P.name=playerCfg.name;
+ }
  applyCfg(playerBoxer,playerCfg);
  applyGear(equipped);
  updateBalanceUI();
@@ -7430,7 +7544,8 @@ function initPhase4(){
    var br2=document.getElementById("buildRange");if(br2)br2.value=Math.round(playerCfg.build*100);
    if(oldBuild!==playerCfg.build){
     scene.remove(playerBoxer.root);playerBoxer=buildBoxer(playerCfg);P.boxer=playerBoxer;}
-   applyCfg(playerBoxer,playerCfg);applyGear(currentGear(),G.state!=="menu");
+   applyCfg(playerBoxer,playerCfg);
+   gearApplied.name=null;applyGear(currentGear(),G.state!=="menu");
    saveGame();refreshMenu();
   }});
  /* rotire cameră 360° prin tragere pe previzualizare */
@@ -7492,22 +7607,22 @@ var PAGE_META={
  career:{name:"Career",loc:"Centrul Campionilor",accent:0xf5c542,accentCss:"#f5c542",
   rimL:0xffaa22,rimR:0xff3348,key:0xffe9bb,fog:0x0a0705,
   cam:{ang:-.55,rad:6.1,h:2.8,lookY:1.8,lookX:.75},music:{mul:.92,filter:8000,drums:.9},
-  groups:["grpOpp","grpCareer"],hasStart:true,
+  groups:["grpChar","grpOpp","grpCareer"],hasStart:true,
   icon:icoSvg('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 20h8M10 17h4l.5 3h-5z"/>')},
  quick:{name:"Quick Fight",loc:"Arena de luptă",accent:0xe63946,accentCss:"#e63946",
   rimL:0xff2233,rimR:0x3377ff,key:0xfff2dd,fog:0x05070d,
   cam:{ang:.5,rad:5.9,h:2.65,lookY:1.8,lookX:.75},music:{mul:1.05,filter:9500,drums:1.1},
-  groups:["grpMode","grpOpp"],hasStart:true,
+  groups:["grpChar","grpMode","grpOpp"],hasStart:true,
   icon:icoSvg('<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>')},
  online:{name:"Online Fight",loc:"Centrul Online",accent:0x22b8e6,accentCss:"#22b8e6",
   rimL:0x2266ff,rimR:0xff2244,key:0xd8ecff,fog:0x040812,
   cam:{ang:-.35,rad:6.3,h:3.0,lookY:1.78,lookX:.75},music:{mul:.85,filter:7000,drums:.8},
-  groups:[],
+  groups:["grpChar"],
   icon:icoSvg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>')},
  tournament:{name:"Tournament",loc:"Arena Turneului",accent:0xffb020,accentCss:"#ffb020",
   rimL:0xffcc44,rimR:0xff5533,key:0xffedc4,fog:0x0a0803,
   cam:{ang:-.85,rad:6.5,h:3.1,lookY:1.78,lookX:.75},music:{mul:1,filter:8500,drums:1.05},
-  groups:["grpOpp"],hasStart:true,
+  groups:["grpChar","grpOpp"],hasStart:true,
   icon:icoSvg('<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="9" width="6" height="6" rx="1"/><path d="M9 6h3v6M9 18h3v-6"/>')},
  ranking:{name:"World Ranking",loc:"Turnul Clasamentelor",accent:0x7fe3ff,accentCss:"#7fe3ff",
   rimL:0x66ccff,rimR:0xffd75e,key:0xe8f4ff,fog:0x050a12,
@@ -7522,12 +7637,12 @@ var PAGE_META={
  customize:{name:"Customize Boxer",loc:"Studio de personalizare",accent:0xff8a5c,accentCss:"#ff8a5c",
   rimL:0xff9955,rimR:0x88aaff,key:0xffffff,fog:0x0a0a0c,
   cam:{ang:.06,rad:3.7,h:2.15,lookY:1.78,lookX:.95},music:{mul:.7,filter:5200,drums:.6},
-  groups:["grpCustomize","grpCareer"],
+  groups:["grpChar","grpCustomize","grpCareer"],
   icon:icoSvg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.8-6 8-6s6.4 2 8 6"/>')},
  training:{name:"Training Gym",loc:"Sala de antrenament",accent:0x7ee787,accentCss:"#7ee787",
   rimL:0x33cc77,rimR:0xffaa33,key:0xf2ffe8,fog:0x050d07,
   cam:{ang:-1.05,rad:6.3,h:2.9,lookY:1.78,lookX:.75},music:{mul:1.08,filter:9800,drums:1.25},
-  groups:[],hasStart:true,
+  groups:["grpChar"],hasStart:true,
   icon:icoSvg('<path d="M2 12h3M19 12h3M8 12h8M5 8.5v7M8 5v14M16 5v14M19 8.5v7"/>')},
  clubs:{name:"Clubs",loc:"Clubul Campionilor",accent:0x6db9ff,accentCss:"#6db9ff",
   rimL:0x3377ff,rimR:0xffd75e,key:0xeaf2ff,fog:0x05080f,
@@ -9406,6 +9521,7 @@ function showPage(id){
     albastru, cu aspectul stilului selectat; în rest revine la locul
     obișnuit de prezentare. MIKI rămâne același model, nemodificat. */
  if(G.state==="menu"&&id==="quick"){
+  if(ui.opp===charSel)ui.opp=resolveOppIndex(ui.opp);
   applyCfg(oppBoxer,OPPONENTS[ui.opp]);
   O.pos.set(1.95,CANVAS_Y,-1.35);O.vel.set(0,0,0);
  }else if(G.state==="menu"&&prevPage==="quick"){
@@ -9422,7 +9538,7 @@ function showPage(id){
  refreshMenu();
  document.getElementById("sectionInfo").innerHTML=sectionHTML(id);
  bindCareerCreation();bindMusicSettings();bindLocPage(id);
- ["grpMode","grpOpp","grpCustomize","grpCareer"].forEach(function(gid){
+ ["grpChar","grpMode","grpOpp","grpCustomize","grpCareer"].forEach(function(gid){
   var el=document.getElementById(gid);
   if(el)el.style.display=(meta.groups||[]).indexOf(gid)>=0?"":"none";
  });
@@ -9434,7 +9550,7 @@ function showPage(id){
  sc.classList.remove("pageIn");void sc.offsetWidth;sc.classList.add("pageIn");
  if(id==="customize"){
   window.__custSnap=JSON.parse(JSON.stringify(playerCfg));
-  var anchor=document.getElementById("nameInput");
+  var anchor=document.getElementById("grpChar")||document.getElementById("nameInput");
   sc.scrollTop=Math.max(0,anchor.offsetTop-70);
  }else if(navScroll[id]!=null)sc.scrollTop=navScroll[id];
  else sc.scrollTop=0;
@@ -9606,8 +9722,11 @@ function quickLocHTML(){
   '<div class="storeSecTitle">Select Opponent — stil AI</div><div class="styleGrid">'+
   QUICK_STYLES.map(function(st,i){
    var o=OPPONENTS[i];
-   return '<button class="styleBtn'+(ui.opp===i?" sel":"")+'" data-quick-style="'+i+'"><b>'+
-    st.en+"</b><small>"+o.name+"<br>"+o.style+" · Nivel "+o.lvl+"</small></button>";
+   var mine=i===charSel;
+   return '<button class="styleBtn'+(ui.opp===i?" sel":"")+'" data-quick-style="'+i+'"'+
+    (mine?' disabled aria-disabled="true" style="opacity:.5"':'')+'><b>'+
+    st.en+"</b><small>"+o.name+"<br>"+(mine?"TU JOCI CU EL — alege alt adversar"
+    :o.style+" · Nivel "+o.lvl)+"</small></button>";
   }).join("")+"</div>"+
   '<div class="p5Card sel" style="margin-top:10px"><h4>'+oc.name+"</h4>"+
   "<p>"+QUICK_STYLES[ui.opp].ai+"</p>"+
@@ -10152,8 +10271,10 @@ function bindLocPage(id){
  if(id==="quick"){
   document.querySelectorAll("[data-quick-style]").forEach(function(b){
    b.addEventListener("click",function(){
+    var qi=+b.getAttribute("data-quick-style");
+    if(qi===charSel)return;
     initAudio();sndConfirm();
-    ui.mode="quick";ui.opp=+b.getAttribute("data-quick-style");
+    ui.mode="quick";ui.opp=qi;
     applyCfg(oppBoxer,OPPONENTS[ui.opp]);
     refreshMenu();rerenderQuickSection();
    });});
@@ -10236,7 +10357,7 @@ function sectionHTML(id){
   '<button class="infoBtn" data-info-act="openStore">Deschide Boxing Store</button>'+
   '<button class="infoBtn" data-info-act="openBlackMarket">Black Market</button>'+
   '<button class="infoBtn" data-info-act="openMissions">Misiuni · Economie</button>';
- if(id==="customize")return "<h3>Customize Boxer</h3><p>Nume, piele, păr, barbă, trăsături, înălțime, constituție, mănuși, pantaloni și încălțăminte. Modificările se văd instant pe MIKI THE LION, în centrul ringului.</p>"+
+ if(id==="customize")return "<h3>Customize Boxer</h3><p>Alege mai jos personajul cu care joci — MIKI THE LION, oricare dintre cei 6 adversari sau cei 14 boxeri de turneu — apoi ajustează nume, piele, păr, barbă, trăsături, înălțime, constituție, mănuși, pantaloni și încălțăminte. Modificările se văd instant pe <b>"+esc(playerCfg.name)+"</b>, în centrul ringului.</p>"+
   '<button class="infoBtn" data-info-act="customize">Personalizează acum</button>';
  if(id==="training")return "<h3>Training Gym</h3><p>Combinații ghidate pe ecran, fără pericol de KO. Sala completă cu sac, antrenor și atribute vine în Faza 5.</p>"+
   "<table>"+TRAIN_COMBOS.slice(0,4).map(function(c){
@@ -10302,7 +10423,122 @@ document.getElementById("sectionInfo").addEventListener("click",function(e){
  else if(act==="camera"){G.camMode=(G.camMode+1)%2;openSection("settings");}
 });
 
+/* ================= SELECTARE PERSONAJ JUCABIL =================
+   MIKI THE LION + cei 6 adversari existenți, fiecare cu numele, porecla,
+   aspectul, fața, corpul și stilul lui. Alegerea se aplică instant pe
+   boxerul din ring (previzualizare 3D), se salvează și e folosită în
+   Quick Fight, Career, Tournament, Training și Online. Fețele, corpurile,
+   anatomia și loviturile nu se modifică: folosim modelele existente. */
+function resolveOppIndex(i){return i>=5?4:i+1;}
+function charCfg(idx){
+ return idx<0?mikiCfg:idx<OPPONENTS.length?OPPONENTS[idx]
+  :TOURNEY_FIGHTERS[idx-OPPONENTS.length];
+}
+function charInfo(idx){
+ if(idx<0)return{idx:-1,name:mikiCfg.name||"MIKI THE LION",short:"Miki The Lion",
+  style:"Campionul tău",desc:"Boxerul tău principal, personalizat de tine în Customize.",
+  lvl:null,glove:mikiCfg.glove};
+ var o=charCfg(idx);
+ return{idx:idx,name:o.name,short:o.short,style:o.style,desc:o.desc,lvl:o.lvl,glove:o.glove};
+}
+function charAttrs(idx){
+ if(idx<0)return{power:career.attrs.power,speed:career.attrs.speed,
+  defense:career.attrs.defense,chin:career.attrs.chin};
+ var o=charCfg(idx);
+ return{power:Math.round(clamp(45+o.pow*38,40,97)),
+  speed:Math.round(clamp(45+o.spd*42,40,97)),
+  defense:Math.round(clamp(45+o.def*50,40,97)),
+  chin:Math.round(clamp(45+o.chin*40,40,97))};
+}
+function charMods(idx){
+ if(idx<0)return{power:1,speed:1,defense:1,chin:1};
+ var o=charCfg(idx);
+ return{power:clamp(1+(o.pow-.9)*.14,.93,1.07),
+  speed:clamp(1+(o.spd-.9)*.14,.93,1.07),
+  defense:clamp(1+(o.def-.6)*.12,.94,1.06),
+  chin:clamp(1+(o.chin-.95)*.12,.94,1.05)};
+}
+function rebuildPlayerBoxer(){
+ var keepPos=P.pos.clone();
+ scene.remove(playerBoxer.root);
+ playerBoxer=buildBoxer(playerCfg);P.boxer=playerBoxer;P.pos.copy(keepPos);
+ applyCfg(playerBoxer,playerCfg);
+ /* echipamentul cumpărat se reaplică pe noul corp, fără deformări */
+ if(typeof gearApplied!=="undefined"&&gearApplied)gearApplied.name=null;
+ applyGear(currentGear(),G.state!=="menu");
+}
+function syncCustomizeInputs(){
+ var ni=document.getElementById("nameInput");if(ni)ni.value=playerCfg.name;
+ var hr=document.getElementById("heightRange");
+ if(hr)hr.value=Math.round((playerCfg.height||1)*100);
+ var br=document.getElementById("buildRange");
+ if(br)br.value=Math.round((playerCfg.build||1)*100);
+}
+function selectCharacter(idx){
+ idx=clamp(Math.round(idx),-1,OPPONENTS.length+TOURNEY_FIGHTERS.length-1);
+ if(charSel===-1)mikiCfg=JSON.parse(JSON.stringify(playerCfg));
+ charSel=idx;
+ if(idx<0){
+  playerCfg=JSON.parse(JSON.stringify(mikiCfg));
+ }else{
+  var o=charCfg(idx);
+  playerCfg={name:o.name,skin:o.skin,hair:o.hair,hairStyle:o.hairStyle,
+   beard:o.beard,face:0,glove:o.glove,shorts:o.shorts,boots:o.boots,
+   height:o.height,build:o.build};
+ }
+ if(ui.opp===charSel)ui.opp=resolveOppIndex(ui.opp);
+ P.cfg=playerCfg;P.name=playerCfg.name;
+ rebuildPlayerBoxer();
+ syncCustomizeInputs();
+ if(navCurrent==="quick")applyCfg(oppBoxer,OPPONENTS[ui.opp]);
+ window.__custSnap=JSON.parse(JSON.stringify(playerCfg));
+ saveGame();
+ refreshMenu();
+ if(navCurrent==="quick"&&typeof rerenderQuickSection==="function")
+  rerenderQuickSection();
+ if(navCurrent!=="home"&&typeof sectionHTML==="function"&&
+    (navCurrent==="customize"||navCurrent==="career"||navCurrent==="tournament"||
+     navCurrent==="training"||navCurrent==="online")){
+  document.getElementById("sectionInfo").innerHTML=sectionHTML(navCurrent);
+  bindCareerCreation();bindMusicSettings();bindLocPage(navCurrent);
+ }
+ initAudio();sndConfirm();
+ showBanner("JOCI CU",playerCfg.name,1500);
+}
+function renderCharSelect(){
+ var grid=document.getElementById("charGrid");if(!grid)return;
+ var info=charInfo(charSel),at=charAttrs(charSel);
+ document.getElementById("charBigName").textContent=info.name;
+ document.getElementById("charStyleLine").innerHTML=
+  "<b>"+esc(info.style)+"</b>"+(info.lvl?" · Nivel "+info.lvl:"")+" — "+esc(info.desc)+
+  "<br>Îl vezi în ring, în centrul scenei. Echipamentul cumpărat rămâne pe el.";
+ var names={power:"Forță",speed:"Viteză",defense:"Apărare",chin:"Bărbie"};
+ document.getElementById("charAttrs").innerHTML=Object.keys(names).map(function(k){
+  return '<div class="attrRow"><span class="an">'+names[k]+'</span>'+
+   '<span class="attrBar"><i style="width:'+at[k]+'%"></i></span>'+
+   '<span class="av">'+at[k]+'</span></div>';}).join("");
+ var all=[charInfo(-1)];
+ OPPONENTS.forEach(function(o,i){all.push(charInfo(i));});
+ TOURNEY_FIGHTERS.forEach(function(o,i){all.push(charInfo(OPPONENTS.length+i));});
+ grid.innerHTML=all.map(function(c){
+  var head=c.idx===0?'<div class="charGrpLbl">Adversarii din ring</div>'
+   :c.idx===OPPONENTS.length?'<div class="charGrpLbl">Boxeri de turneu</div>':"";
+  var sel=c.idx===charSel;
+  var hex="#"+(c.glove||0xc8102e).toString(16).padStart(6,"0");
+  return head+'<button class="charBtn'+(sel?" sel":"")+'" data-char="'+c.idx+
+   '" aria-pressed="'+sel+'"><span class="dot" style="background:'+hex+
+   '"></span><span><b>'+esc(c.name)+'</b><small>'+esc(c.style)+
+   (c.lvl?" · Nivel "+c.lvl:"")+'</small><span class="playTag">'+
+   (sel?"✓ JOCI CU EL":"JOACĂ CU EL")+'</span></span></button>';
+ }).join("");
+ grid.querySelectorAll(".charBtn").forEach(function(b){
+  b.addEventListener("click",function(){
+   selectCharacter(+b.getAttribute("data-char"));});});
+}
+
 function refreshMenu(){
+ if(charSel===-1)mikiCfg=JSON.parse(JSON.stringify(playerCfg));
+ renderCharSelect();
  updateBalanceUI();saveGameSoon();
  if(typeof updateMenuProfile==="function")updateMenuProfile();
  /* moduri */
@@ -10319,13 +10555,20 @@ function refreshMenu(){
   :ui.mode==="tourney5"&&career5.tourney&&tourneyMyOpponent()?tourneyMyOpponent().lvl:null;
  $("oppLbl").textContent=forced!==null?"Adversarul tău":"Alege adversarul";
  $("oppList").innerHTML=OPPONENTS.map(function(o,i){
-  var sel=(forced!==null?forced:ui.opp)===i;
+  var forcedIdx=forced!==null?(forced===charSel?resolveOppIndex(forced):forced):null;
+  var sel=(forcedIdx!==null?forcedIdx:ui.opp)===i;
+  var mine=i===charSel;
   var hex="#"+o.glove.toString(16).padStart(6,"0");
-  return '<button class="oppBtn'+(sel?" sel":"")+'" data-opp="'+i+'"><span class="dot" style="background:'+hex+
+  return '<button class="oppBtn'+(sel?" sel":"")+'" data-opp="'+i+'"'+
+   (mine?' disabled aria-disabled="true"':'')+'><span class="dot" style="background:'+hex+
    '"></span><span><b>'+o.name+'</b><small>'+o.style+' · '+o.desc+'</small></span>'+
-   '<span class="lvl">NIVEL '+o.lvl+'</span></button>';}).join("");
+   (mine?'<span class="meTag">TU JOCI CU EL</span>'
+    :'<span class="lvl">NIVEL '+o.lvl+'</span>')+'</button>';}).join("");
  document.querySelectorAll(".oppBtn").forEach(function(b){
-  b.addEventListener("click",function(){ui.opp=+b.getAttribute("data-opp");
+  b.addEventListener("click",function(){
+   var oi=+b.getAttribute("data-opp");
+   if(oi===charSel)return; /* nu lupți cu tine însuți */
+   ui.opp=oi;
    if(ui.mode==="career"||ui.mode==="tournament"||ui.mode==="championship"||
     ui.mode==="tourney5"||ui.mode==="contract")ui.mode="quick";
    applyCfg(oppBoxer,OPPONENTS[ui.opp]);initAudio();refreshMenu();
@@ -10344,13 +10587,13 @@ function refreshMenu(){
   el.querySelectorAll(".chip").forEach(function(b){
    b.addEventListener("click",function(){fn(+b.getAttribute("data-v"));});});
  }
- swatches($("skinRow"),SKINS,playerCfg.skin,function(c){playerCfg.skin=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
+ swatches($("skinRow"),SKINS.concat([0xc98a5e,0x6e4530]),playerCfg.skin,function(c){playerCfg.skin=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
  chips($("hairRow"),HAIRS,playerCfg.hairStyle,function(v){playerCfg.hairStyle=v;applyCfg(playerBoxer,playerCfg);refreshMenu();});
- swatches($("hairColRow"),[0x14100c,0x2a1c10,0x5c3a1a,0x8a6414,0xd9c9a8,0x8a94a8,0xc8102e,0x2456c8],playerCfg.hair,function(c){playerCfg.hair=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
+ swatches($("hairColRow"),[0x14100c,0x2a1c10,0x5c3a1a,0x8a6414,0xd9c9a8,0x8a94a8,0xc8102e,0x2456c8,0x0d0d0d,0x090909,0x3a2410,0x0a0a0a],playerCfg.hair,function(c){playerCfg.hair=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
  chips($("beardRow"),BEARDS,playerCfg.beard,function(v){playerCfg.beard=v;applyCfg(playerBoxer,playerCfg);refreshMenu();});
  chips($("faceRow"),FACES,playerCfg.face,function(v){playerCfg.face=v;applyCfg(playerBoxer,playerCfg);refreshMenu();});
  swatches($("gloveRow"),GLOVE_COLS,playerCfg.glove,function(c){playerCfg.glove=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
- swatches($("shortsRow"),SHORT_COLS,playerCfg.shorts,function(c){playerCfg.shorts=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
+ swatches($("shortsRow"),SHORT_COLS.concat([0x22262e,0x2a1052]),playerCfg.shorts,function(c){playerCfg.shorts=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
  swatches($("bootRow"),BOOT_COLS,playerCfg.boots,function(c){playerCfg.boots=c;applyCfg(playerBoxer,playerCfg);refreshMenu();});
  /* atribute */
  var attrNames={power:"Forță",speed:"Viteză",defense:"Apărare",stamina:"Rezistență",chin:"Bărbie"};
@@ -10372,7 +10615,8 @@ function refreshMenu(){
   "<br>Reputație: <b>"+career5.rep+" · "+repTier().name+"</b> · Popularitate "+career5.popularity+
   (career5.belts.length?"<br>Centuri: <b>"+career5.belts.map(function(b){return b.name;}).join(", ")+"</b>":"")+
   "<br><span style='opacity:.75'>În modul Carieră învinge adversarii în ordine și ia centura de la Alex „Campionul” Vasile.</span>";
- var opp=OPPONENTS[forced!==null?forced:ui.opp];
+ var oppRaw=forced!==null?forced:ui.opp;
+ var opp=OPPONENTS[oppRaw===charSel?resolveOppIndex(oppRaw):oppRaw];
  $("vsLine").innerHTML=esc(playerDisplayName())+" <b>vs</b> "+
   (ui.mode==="tourney5"&&career5.tourney&&tourneyMyOpponent()?tourneyMyOpponent().name.toUpperCase():opp.name);
  $("startBtn").textContent=ui.mode==="training"?"Începe antrenamentul":
@@ -10386,8 +10630,11 @@ $("buildRange").addEventListener("input",function(e){
  playerCfg.build=+e.target.value/100;
  var keepP=P.pos.clone(),keepO=O.pos.clone();
  scene.remove(playerBoxer.root);
- playerBoxer=buildBoxer(playerCfg);P.boxer=playerBoxer;P.pos.copy(keepP);applyGear(currentGear(),G.state!=="menu");saveGameSoon();
+ playerBoxer=buildBoxer(playerCfg);P.boxer=playerBoxer;P.pos.copy(keepP);
+ gearApplied.name=null;applyGear(currentGear(),G.state!=="menu");saveGameSoon();
 });
+var chb=document.getElementById("charHomeBtn");
+if(chb)chb.addEventListener("click",function(){navigateTo("customize");});
 $("startBtn").addEventListener("click",startMatch);
 $("againBtn").addEventListener("click",function(){
  if(G.mode==="online"&&typeof onlineAgain==="function"){onlineAgain();return;}
@@ -10673,14 +10920,19 @@ function onSaveProfileFromForm(){
  });
 }
 /* ---------- aspect boxer transmis compact (aceeași anatomie) ---------- */
-var ON_SKINS=[0xe0aa7e,0xf2c9a4,0xe8b48c,0xd99e72,0xb97a4e,0x8a5a3b,0x5e3b26];
-var ON_HAIRS=[0x14100c,0x2a1c10,0x5c3a1a,0x8a6414,0xd9c9a8,0x8a94a8,0xc8102e,0x2456c8];
+var ON_SKINS=[0xe0aa7e,0xf2c9a4,0xe8b48c,0xd99e72,0xb97a4e,0x8a5a3b,0x5e3b26,
+ 0xc98a5e,0x6e4530]; /* + pielea lui Victor / Alex, la coadă: indicii vechi rămân valizi */
+var ON_HAIRS=[0x14100c,0x2a1c10,0x5c3a1a,0x8a6414,0xd9c9a8,0x8a94a8,0xc8102e,0x2456c8,
+ 0x0d0d0d,0x090909,0x3a2410,0x0a0a0a]; /* + părul adversarilor */
+var ON_GLOVES=GLOVE_COLS.slice();
+var ON_SHORTS=SHORT_COLS.concat([0x22262e,0x2a1052]); /* + pantalonii lui Andrei / Radu */
+var ON_BOOTS=BOOT_COLS.concat([0xf0f0f0,0xf5f5f5]); /* + ghetele lui Dan / Sergiu */
 function onIdx(list,val){var i=list.indexOf(val);return i<0?0:i;}
 function onEncodeBoxer(){
  var c=playerCfg;
  return [1,onIdx(ON_SKINS,c.skin),onIdx(ON_HAIRS,c.hair),c.hairStyle||0,
-  c.beard||0,c.face||0,onIdx(GLOVE_COLS,c.glove),onIdx(SHORT_COLS,c.shorts),
-  onIdx(BOOT_COLS,c.boots),Math.round((c.height||1)*100),
+  c.beard||0,c.face||0,onIdx(ON_GLOVES,c.glove),onIdx(ON_SHORTS,c.shorts),
+  onIdx(ON_BOOTS,c.boots),Math.round((c.height||1)*100),
   Math.round((c.build||1)*100)].join(",");
 }
 function onDecodeBoxer(str,name){
@@ -10694,9 +10946,9 @@ function onDecodeBoxer(str,name){
  base.skin=ON_SKINS[clamp(p[1],0,ON_SKINS.length-1)];
  base.hair=ON_HAIRS[clamp(p[2],0,ON_HAIRS.length-1)];
  base.hairStyle=clamp(p[3],0,3);base.beard=clamp(p[4],0,2);base.face=clamp(p[5],0,3);
- base.glove=GLOVE_COLS[clamp(p[6],0,GLOVE_COLS.length-1)];
- base.shorts=SHORT_COLS[clamp(p[7],0,SHORT_COLS.length-1)];
- base.boots=BOOT_COLS[clamp(p[8],0,BOOT_COLS.length-1)];
+ base.glove=ON_GLOVES[clamp(p[6],0,ON_GLOVES.length-1)];
+ base.shorts=ON_SHORTS[clamp(p[7],0,ON_SHORTS.length-1)];
+ base.boots=ON_BOOTS[clamp(p[8],0,ON_BOOTS.length-1)];
  base.height=clamp(p[9]/100,.9,1.12);base.build=clamp(p[10]/100,.85,1.25);
  return base;
 }
